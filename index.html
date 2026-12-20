@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="icon" href="/icon.png" type="image/x-icon">
 <meta name="color-scheme" content="light">
 <title>照片水印添加</title>
 <style>
@@ -120,6 +119,117 @@
   }
 
 
+
+
+  /* 功能模式切换 */
+  .mode-switch {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    flex: none;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #E7E7E7, #EFEFEF);
+    box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.16);
+  }
+
+  .mode-btn {
+    height: 34px;
+    padding: 0 15px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  }
+
+  .mode-btn:hover:not(:disabled) { color: var(--ink-2); }
+  .mode-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .mode-btn.active {
+    background: #FFFFFF;
+    color: var(--primary-text);
+    box-shadow: 0 1px 0 #fff, 0 2px 5px rgba(0, 0, 0, 0.16);
+  }
+
+  body[data-mode="palette"] .mode-watermark-only { display: none !important; }
+  body[data-mode="watermark"] .mode-palette-only { display: none !important; }
+
+  /* 色卡面板 */
+  .palette-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .palette-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 5px 6px 5px 5px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: linear-gradient(180deg, #FFFFFF, #F5F5F5);
+    box-shadow: inset 0 1px 0 #fff, 0 2px 0 rgba(0, 0, 0, 0.10);
+  }
+
+  .palette-chip {
+    width: 46px;
+    height: 34px;
+    flex: none;
+    border-radius: 9px;
+    border: 1.5px solid rgba(0, 0, 0, 0.18);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), inset 0 -1px 0 rgba(0, 0, 0, 0.12);
+  }
+
+  .palette-hex {
+    flex: 1;
+    min-width: 0;
+    color: #000000;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .palette-copy {
+    flex: none;
+    height: 30px;
+    padding: 0 10px;
+    border: 1.5px solid var(--line);
+    border-radius: 9px;
+    background: #FFFFFF;
+    color: var(--ink-2);
+    font-size: 11px;
+    font-weight: 600;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.13);
+  }
+
+  .palette-copy:hover { border-color: #FF7A9C; color: var(--primary-text); }
+
+  .palette-placeholder {
+    padding: 18px 14px;
+    border: 2px dashed var(--line-2);
+    border-radius: 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.7;
+    background: linear-gradient(180deg, #FFFFFF, #F2F2F2);
+    box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.05);
+  }
+
+  .palette-tip {
+    margin: 12px 0 0;
+    font-size: 11px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
 
 
   .layout {
@@ -732,6 +842,7 @@
     .field-grid { grid-template-columns: 1fr; }
     .brand h1 { font-size: 17px; }
     .brand .sub { display: none; }
+    .mode-btn { padding: 0 10px; font-size: 11.5px; }
     .logo { width: 42px; height: 42px; border-radius: 13px; }
     .layout { padding: 12px; }
     .card { padding: 15px; }
@@ -739,7 +850,7 @@
   }
 </style>
 </head>
-<body>
+<body data-mode="watermark">
 
 <header class="topbar">
   <div class="brand">
@@ -752,8 +863,12 @@
     </span>
     <div class="brand-text">
       <h1>照片水印添加</h1>
-      <p class="sub">Leica-style Watermark Studio</p>
+      <p class="sub">Watermark &amp; Color Palette Studio</p>
     </div>
+  </div>
+  <div class="mode-switch" id="modeSwitch" role="tablist" aria-label="功能模式">
+    <button type="button" class="mode-btn active" data-mode="watermark" role="tab" aria-selected="true">照片水印</button>
+    <button type="button" class="mode-btn" data-mode="palette" role="tab" aria-selected="false">提取色卡</button>
   </div>
 </header>
 
@@ -788,7 +903,7 @@
         <div id="thumbs" class="thumbs" hidden aria-label="已上传照片列表"></div>
       </section>
 
-      <section class="card">
+      <section class="card mode-watermark-only">
         <div class="section-head">
           <span class="step">02</span>
           <h2>水印内容</h2>
@@ -910,6 +1025,59 @@
         </div>
         <p class="format-note">JPG 采用 95% 画质，像素尺寸与清晰度不变，体积约为 PNG 的 1/6；需要逐像素无损时可切换 PNG。</p>
       </section>
+
+      <section class="card mode-palette-only">
+        <div class="section-head">
+          <span class="step">02</span>
+          <h2>提取色卡</h2>
+          <span class="section-note">自动取 3 色</span>
+        </div>
+
+        <div id="paletteList" class="palette-list">
+          <div class="palette-placeholder">上传照片后，会自动从画面中提取<br>三种代表色并生成 HEX 色值</div>
+        </div>
+
+        <div class="field" style="margin:14px 0 12px;">
+          <label for="paletteShape">右侧图形</label>
+          <select id="paletteShape">
+            <option value="ring" selected>色环 · 占比圆环</option>
+            <option value="stack">横向堆叠色条</option>
+            <option value="matrix">色块矩阵</option>
+            <option value="cards">错位色卡</option>
+            <option value="hist">色彩直方图 · 坐标轴</option>
+            <option value="channels">RGB 通道直方图</option>
+          </select>
+        </div>
+
+        <p class="palette-tip">算法在 OKLab 感知色彩空间中进行 K-Means 聚类，按颜色占比排序，自动匹配中文色名，并生成带黑色 HEX 标注的色卡；右侧图形可随时切换。</p>
+
+        <div class="divider" style="height:1px;background:linear-gradient(90deg,transparent,var(--line),transparent);margin:16px 0 14px;"></div>
+
+        <div class="section-head" style="margin-bottom:12px;">
+          <span class="step">03</span>
+          <h2>导出设置</h2>
+        </div>
+
+        <div class="field-grid">
+          <div class="field">
+            <label for="paletteExportFormat">导出格式</label>
+            <select id="paletteExportFormat">
+              <option value="jpeg" selected>JPG · 体积小</option>
+              <option value="png">PNG · 无损</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="paletteExportWidth">导出宽度</label>
+            <select id="paletteExportWidth">
+              <option value="1080">1080 px</option>
+              <option value="2000">2000 px</option>
+              <option value="3000" selected>3000 px</option>
+              <option value="4000">4000 px</option>
+            </select>
+          </div>
+        </div>
+        <p class="format-note">色卡固定按 3:4 比例输出（如 1080 × 1440、3000 × 4000），不随照片比例变化；JPG 采用 95% 画质，需要逐像素无损时可切换 PNG。</p>
+      </section>
     </div>
 
     <div class="actions">
@@ -934,8 +1102,8 @@
     <div class="preview-head">
       <div class="preview-title">
         <span class="step">04</span>
-        <h2>实时预览</h2>
-        <span class="pill">所见即所得</span>
+        <h2 id="previewTitle">实时预览</h2>
+        <span id="previewPill" class="pill">所见即所得</span>
       </div>
       <span id="previewMeta" class="meta"></span>
     </div>
@@ -950,7 +1118,7 @@
             </svg>
           </div>
           <p class="empty-title">还没有照片</p>
-          <p class="empty-sub">上传照片后，这里会实时显示水印效果<br>预览与导出使用同一套高清绘制逻辑</p>
+          <p id="emptySub" class="empty-sub">上传照片后，这里会实时显示水印效果<br>预览与导出使用同一套高清绘制逻辑</p>
           <button type="button" id="emptyPick" class="btn btn-ghost btn-sm empty-pick">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M12 16V4M12 4l-4 4M12 4l4 4"></path>
@@ -989,6 +1157,10 @@
   const DEFAULT_TEXT_COLOR = '#111111';
   const DEFAULT_BG_COLOR = '#FFFFFF';
   const DEFAULT_SEPARATOR = ' | ';
+  const PALETTE_K = 3;
+  const PALETTE_PAPER = '#FFFFFF';
+  const PALETTE_INK = '#000000';
+  const PALETTE_CARD_RATIO = 4 / 3; // 固定 3:4 输出画布，不随照片比例变化
 
   const EXPORT_FORMATS = {
     jpeg: { mime: 'image/jpeg', ext: 'jpg', quality: 0.95, label: 'JPG' },
@@ -1014,6 +1186,7 @@
   const state = {
     entries: [],
     activeId: null,
+    mode: 'watermark',
     align: 'center',
     exporting: false,
     globalDate: todayStr()
@@ -1442,6 +1615,1023 @@
     return { width: W, height: H };
   }
 
+  /* ============================== 色卡：取色与绘制 ============================== */
+
+  function srgbToLinear(v) {
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  }
+
+  // sRGB (0..1) → OKLab；OKLab 感知更均匀，用于聚类距离
+  function rgbToOklab(r, g, b) {
+    const lr = srgbToLinear(r);
+    const lg = srgbToLinear(g);
+    const lb = srgbToLinear(b);
+    const l = 0.4122214708 * lr + 0.5363325363 * lg + 0.0514459929 * lb;
+    const m = 0.2119034982 * lr + 0.6806995451 * lg + 0.1073969566 * lb;
+    const s = 0.0883024619 * lr + 0.2817188376 * lg + 0.6299787005 * lb;
+    const l_ = Math.cbrt(l);
+    const m_ = Math.cbrt(m);
+    const s_ = Math.cbrt(s);
+    return [
+      0.2104542553 * l_ + 0.7936177850 * m_ - 0.0040720468 * s_,
+      1.9779984951 * l_ - 2.4285922050 * m_ + 0.4505937099 * s_,
+      0.0259040371 * l_ + 0.7827717662 * m_ - 0.8086757660 * s_
+    ];
+  }
+
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(function (v) {
+      return pad2(clamp(Math.round(v), 0, 255).toString(16));
+    }).join('').toUpperCase();
+  }
+
+  // 中文色名库：只用于给取出的颜色起名，实际色值仍以提取结果为准
+  const COLOR_NAME_LIST = [
+    ['雪白', '#FFFFFF'], ['云朵白', '#F5F6F1'], ['月白', '#E6EEF0'], ['象牙白', '#F5EFE0'],
+    ['奶油白', '#FFF7E6'], ['珍珠白', '#EDEAE3'], ['雾灰', '#B8BABA'], ['丁香灰', '#C5BBCA'], ['银灰', '#C4C7C9'],
+    ['铅灰', '#7C8186'], ['石板灰', '#5B6168'], ['炭黑', '#333333'], ['墨黑', '#111111'],
+    ['珊瑚红', '#E96A5B'], ['朱砂红', '#D83A2E'], ['绯红', '#C62F45'], ['酒红', '#7A2635'],
+    ['砖红', '#A84E3F'], ['玫瑰红', '#C64C66'], ['胭脂红', '#B83C5B'], ['豆沙红', '#B97774'],
+    ['桃粉', '#F3B0A8'], ['樱花粉', '#F7D4D8'], ['蜜桃粉', '#F7C3B0'], ['糖果粉', '#EE9AB7'],
+    ['藕粉', '#E3C5C8'], ['琥珀', '#C98F3E'], ['蜂蜜黄', '#F0C868'], ['柠檬黄', '#F4E27A'],
+    ['奶油黄', '#FDF0B8'], ['麦穗黄', '#D8B56F'], ['芥末黄', '#C6A534'], ['杏黄', '#F2B45E'],
+    ['夕阳橙', '#E9783C'], ['杏色', '#F3C6A5'], ['焦糖棕', '#A86233'], ['咖啡棕', '#6E4B35'],
+    ['榛果棕', '#8B6247'], ['赭石', '#8C5A3C'], ['陶土', '#BE765A'], ['奶茶色', '#C9AD91'],
+    ['燕麦色', '#DCCBB7'], ['亚麻色', '#E6DAC8'], ['沙色', '#D6C3A2'], ['卡其', '#BBA67C'],
+    ['森林绿', '#2E5E45'], ['苔藓绿', '#6C7A3B'], ['橄榄绿', '#7C803B'], ['抹茶绿', '#A7BE84'],
+    ['薄荷绿', '#A7DDC0'], ['松石绿', '#2F9E8A'], ['翡翠绿', '#2E8B63'], ['青柠绿', '#B7D26B'],
+    ['竹青', '#6F8F5C'], ['豆绿', '#A6B88A'], ['湖水蓝', '#4F8EA8'], ['天空蓝', '#8EC3E3'],
+    ['云水蓝', '#C8DCE7'], ['雾霾蓝', '#7D91A3'], ['冰川蓝', '#B6D6E7'], ['深海蓝', '#1E3A5C'],
+    ['藏蓝', '#222F58'], ['午夜蓝', '#15213D'], ['牛仔蓝', '#4B6790'], ['宝蓝', '#2457A6'],
+    ['孔雀蓝', '#2C7E8C'], ['靛青', '#2F4B7C'], ['群青', '#3D5FBB'], ['黛蓝', '#32425F'],
+    ['鸦青', '#3A4A4E'], ['晴空青', '#35CBD8'], ['紫罗兰', '#7C5BA6'], ['薰衣草紫', '#C2B2E0'],
+    ['丁香紫', '#D5C4E3'], ['葡萄紫', '#6B4A72'], ['暮光紫', '#4F4373'], ['藕荷', '#DCC6D5'],
+    ['青瓷', '#AFCFC6']
+  ];
+  let colorNameIndex = null;
+  const colorNameCache = new Map();
+
+  function hexToRgbTuple(hex) {
+    const v = parseInt(String(hex).slice(1), 16);
+    if (!isFinite(v)) return [0, 0, 0];
+    return [((v >> 16) & 255) / 255, ((v >> 8) & 255) / 255, (v & 255) / 255];
+  }
+
+  // 在 OKLab 空间中找最接近的中文色名，保证同一张图结果稳定
+  function nearestColorName(hex) {
+    if (colorNameCache.has(hex)) return colorNameCache.get(hex);
+    if (!colorNameIndex) {
+      colorNameIndex = COLOR_NAME_LIST.map(function (item) {
+        const rgb = hexToRgbTuple(item[1]);
+        const lab = rgbToOklab(rgb[0], rgb[1], rgb[2]);
+        return { name: item[0], L: lab[0], a: lab[1], b: lab[2] };
+      });
+    }
+    const rgb = hexToRgbTuple(hex);
+    const lab = rgbToOklab(rgb[0], rgb[1], rgb[2]);
+    let best = '自然色';
+    let bestD = Infinity;
+    for (let i = 0; i < colorNameIndex.length; i++) {
+      const c = colorNameIndex[i];
+      const dL = lab[0] - c.L;
+      const da = lab[1] - c.a;
+      const db = lab[2] - c.b;
+      const d = dL * dL + da * da + db * db;
+      if (d < bestD) {
+        bestD = d;
+        best = c.name;
+      }
+    }
+    colorNameCache.set(hex, best);
+    return best;
+  }
+
+  function createSeededRandom(seed) {
+    let s = seed >>> 0;
+    return function () {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+  }
+
+  function oklabDistance2(a, b) {
+    const dL = a.L - b.L;
+    const da = a.a - b.a;
+    const db = a.b - b.b;
+    return dL * dL + da * da + db * db;
+  }
+
+  // 取色：缩略采样 → OKLab K-Means++（多次重启取最优惯性）→ 按占比排序
+  function extractPalette(img) {
+    const fallback = ['#000000', '#808080', '#FFFFFF'];
+    try {
+      const natW = img.naturalWidth || img.width || 1;
+      const natH = img.naturalHeight || img.height || 1;
+      const maxSide = 160;
+      const ratio = Math.min(1, maxSide / Math.max(natW, natH));
+      const sw = Math.max(1, Math.round(natW * ratio));
+      const sh = Math.max(1, Math.round(natH * ratio));
+
+      const sampleCanvas = document.createElement('canvas');
+      sampleCanvas.width = sw;
+      sampleCanvas.height = sh;
+      const sctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      sctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in sctx) sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(img, 0, 0, sw, sh);
+      const pixels = sctx.getImageData(0, 0, sw, sh).data;
+
+      const points = [];
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+        const r = pixels[i] / 255;
+        const g = pixels[i + 1] / 255;
+        const b = pixels[i + 2] / 255;
+        const lab = rgbToOklab(r, g, b);
+        points.push({ L: lab[0], a: lab[1], b: lab[2], r: r, g: g, b8: b });
+      }
+      if (!points.length) return fallback;
+
+      // 用画面内容生成固定种子，保证同一张图每次结果一致
+      let seed = 2166136261;
+      const step = Math.max(1, Math.floor(points.length / 40));
+      for (let i = 0; i < points.length; i += step) {
+        const p = points[i];
+        seed ^= Math.round(p.r * 255) + (Math.round(p.g * 255) << 8) + (Math.round(p.b8 * 255) << 16);
+        seed = Math.imul(seed, 16777619);
+      }
+
+      const K = PALETTE_K;
+      let best = null;
+      const restarts = 4;
+
+      for (let run = 0; run < restarts; run++) {
+        const rand = createSeededRandom(seed + run * 0x9e3779b9);
+        const centers = [];
+
+        // K-Means++ 初始化：首点随机，之后按与已选中心的距离平方加权抽样
+        const firstPoint = points[Math.floor(rand() * points.length)];
+        centers.push({ L: firstPoint.L, a: firstPoint.a, b: firstPoint.b });
+        while (centers.length < K) {
+          let total = 0;
+          const dists = new Float64Array(points.length);
+          for (let i = 0; i < points.length; i++) {
+            let d = Infinity;
+            for (let c = 0; c < centers.length; c++) d = Math.min(d, oklabDistance2(points[i], centers[c]));
+            dists[i] = d;
+            total += d;
+          }
+          if (!(total > 0)) break;
+          let pick = rand() * total;
+          let idx = points.length - 1;
+          for (let i = 0; i < points.length; i++) {
+            pick -= dists[i];
+            if (pick <= 0) { idx = i; break; }
+          }
+          centers.push({ L: points[idx].L, a: points[idx].a, b: points[idx].b });
+        }
+
+        // 迭代更新中心
+        const iterations = 14;
+        let inertia = 0;
+        for (let iter = 0; iter < iterations; iter++) {
+          const sums = [];
+          for (let c = 0; c < centers.length; c++) sums.push({ L: 0, a: 0, b: 0, r: 0, g: 0, b8: 0, n: 0 });
+          inertia = 0;
+          for (let i = 0; i < points.length; i++) {
+            const p = points[i];
+            let bestC = 0;
+            let bestD = Infinity;
+            for (let c = 0; c < centers.length; c++) {
+              const d = oklabDistance2(p, centers[c]);
+              if (d < bestD) { bestD = d; bestC = c; }
+            }
+            inertia += bestD;
+            const sum = sums[bestC];
+            sum.L += p.L;
+            sum.a += p.a;
+            sum.b += p.b;
+            sum.r += p.r;
+            sum.g += p.g;
+            sum.b8 += p.b8;
+            sum.n++;
+          }
+          for (let c = 0; c < centers.length; c++) {
+            if (!sums[c].n) continue;
+            centers[c] = {
+              L: sums[c].L / sums[c].n,
+              a: sums[c].a / sums[c].n,
+              b: sums[c].b / sums[c].n
+            };
+          }
+        }
+
+        // 最终分配，按簇内平均 sRGB 与像素数量生成结果
+        const clusters = [];
+        for (let c = 0; c < centers.length; c++) clusters.push({ r: 0, g: 0, b: 0, n: 0 });
+        for (let i = 0; i < points.length; i++) {
+          const p = points[i];
+          let bestC = 0;
+          let bestD = Infinity;
+          for (let c = 0; c < centers.length; c++) {
+            const d = oklabDistance2(p, centers[c]);
+            if (d < bestD) { bestD = d; bestC = c; }
+          }
+          clusters[bestC].r += p.r;
+          clusters[bestC].g += p.g;
+          clusters[bestC].b += p.b8;
+          clusters[bestC].n++;
+        }
+
+        for (let c = 0; c < clusters.length; c++) {
+          if (clusters[c].n) {
+            clusters[c].r /= clusters[c].n;
+            clusters[c].g /= clusters[c].n;
+            clusters[c].b /= clusters[c].n;
+          }
+        }
+        if (!best || inertia < best.inertia) best = { inertia: inertia, clusters: clusters };
+      }
+
+      let result = (best ? best.clusters : []).filter(function (c) { return c.n > 0; });
+      result.sort(function (a, b) { return b.n - a.n; });
+      const totalN = result.reduce(function (sum, c) { return sum + c.n; }, 0);
+      const shares = result.map(function (c) { return totalN > 0 ? c.n / totalN : 0; });
+      while (result.length < K) {
+        shares.push(0);
+        result.push(result.length ? { r: result[result.length - 1].r, g: result[result.length - 1].g, b: result[result.length - 1].b } : { r: 0, g: 0, b: 0 });
+      }
+      const hexes = result.slice(0, K).map(function (c) {
+        return rgbToHex(Math.round(c.r * 255), Math.round(c.g * 255), Math.round(c.b * 255));
+      });
+      hexes.shares = shares.slice(0, K);
+      return hexes;
+    } catch (err) {
+      console.error(err);
+      return fallback;
+    }
+  }
+
+  // RGB 三通道亮度分布：用于右侧「RGB 通道直方图」
+  function sampleChannelHistograms(img, colors, shares) {
+    const bins = [new Float32Array(256), new Float32Array(256), new Float32Array(256)];
+    let samples = 0;
+    try {
+      const natW = img.naturalWidth || img.width || 1;
+      const natH = img.naturalHeight || img.height || 1;
+      const maxSide = 220;
+      const ratio = Math.min(1, maxSide / Math.max(natW, natH));
+      const sw = Math.max(1, Math.round(natW * ratio));
+      const sh = Math.max(1, Math.round(natH * ratio));
+      const canvas = document.createElement('canvas');
+      canvas.width = sw;
+      canvas.height = sh;
+      const sctx = canvas.getContext('2d', { willReadFrequently: true });
+      sctx.imageSmoothingEnabled = true;
+      if ('imageSmoothingQuality' in sctx) sctx.imageSmoothingQuality = 'high';
+      sctx.drawImage(img, 0, 0, sw, sh);
+      const pixels = sctx.getImageData(0, 0, sw, sh).data;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] < 128) continue;
+        bins[0][pixels[i]]++;
+        bins[1][pixels[i + 1]]++;
+        bins[2][pixels[i + 2]]++;
+        samples++;
+      }
+    } catch (err) {
+      // 采样失败时退回调色板近似
+    }
+
+    if (!samples) {
+      for (let i = 0; i < 3; i++) {
+        const hex = (colors && colors[i]) || '#000000';
+        const r = parseInt(hex.slice(1, 3), 16) || 0;
+        const g = parseInt(hex.slice(3, 5), 16) || 0;
+        const b = parseInt(hex.slice(5, 7), 16) || 0;
+        const w = (shares && shares[i] > 0) ? shares[i] : 1 / 3;
+        bins[0][r] += w;
+        bins[1][g] += w;
+        bins[2][b] += w;
+      }
+    }
+
+    return bins.map(function (h) {
+      const sm = new Float32Array(256);
+      for (let i = 0; i < 256; i++) {
+        const a = i > 0 ? h[i - 1] : 0;
+        const b = h[i];
+        const c = i < 255 ? h[i + 1] : 0;
+        sm[i] = a * 0.25 + b * 0.5 + c * 0.25;
+      }
+      let max = 0;
+      for (let i = 0; i < 256; i++) if (sm[i] > max) max = sm[i];
+      if (max > 0) {
+        for (let i = 0; i < 256; i++) sm[i] /= max;
+      }
+      return sm;
+    });
+  }
+
+  function ensurePalette(entry) {
+    if (Array.isArray(entry.palette) && entry.palette.length === 3) return entry.palette;
+    entry.palette = extractPalette(entry.img);
+    return entry.palette;
+  }
+
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    if (typeof ctx.roundRect === 'function') {
+      ctx.roundRect(x, y, w, h, rr);
+      return;
+    }
+    ctx.moveTo(x + rr, y);
+    ctx.lineTo(x + w - rr, y);
+    ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+    ctx.lineTo(x + w, y + h - rr);
+    ctx.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+    ctx.lineTo(x + rr, y + h);
+    ctx.quadraticCurveTo(x, y + h, x, y + h - rr);
+    ctx.lineTo(x, y + rr);
+    ctx.quadraticCurveTo(x, y, x + rr, y);
+    ctx.closePath();
+  }
+
+  // 色卡合成：照片在上；下方左侧为色块、色名与 HEX，右侧为占比圆环（固定 3:4 画布）
+  function drawPaletteCard(canvas, img, palette, targetW, shape) {
+    const W = Math.max(320, Math.round(Number(targetW) || 3000));
+    const colors = (palette && palette.length === 3) ? palette : ['#000000', '#808080', '#FFFFFF'];
+    const natW = img.naturalWidth || img.width || 1;
+    const natH = img.naturalHeight || img.height || 1;
+    const TAU = Math.PI * 2;
+
+    const pad = scale(190, W);          // 内容左右留白
+    const photoW = W - pad * 2;
+    const photoGap = scale(210, W);     // 照片区与色值区间距
+    const swatch = scale(320, W);       // 色块尺寸
+    const swatchRadius = scale(84, W);  // 约 26% 圆角
+    const rowGap = scale(76, W);        // 色块行间距
+    const swatchTextGap = scale(160, W);
+    const labelFs = scale(104, W);      // HEX 字号
+    const bottomPad = scale(260, W);
+    const paletteH = swatch * 3 + rowGap * 2;
+
+    // 固定 3:4 画布：不同尺寸/比例的照片都输出同一张卡片大小
+    const H = Math.round(W * PALETTE_CARD_RATIO);
+    const photoAreaH = H - pad - photoGap - paletteH - bottomPad;
+
+    // 照片按比例完整放入固定的照片区并居中，不裁切
+    const fit = Math.min(photoW / natW, photoAreaH / natH);
+    const photoDrawW = natW * fit;
+    const photoDrawH = natH * fit;
+    const photoX = pad + (photoW - photoDrawW) / 2;
+    const photoY = pad + (photoAreaH - photoDrawH) / 2;
+
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    function shadowOn(blur, alpha, offsetY) {
+      ctx.shadowColor = 'rgba(30, 26, 20, ' + alpha + ')';
+      ctx.shadowBlur = scale(blur, W);
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = scale(offsetY, W);
+    }
+    function shadowOff() {
+      ctx.shadowColor = 'transparent';
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 0;
+    }
+
+    ctx.fillStyle = PALETTE_PAPER;
+    ctx.fillRect(0, 0, W, H);
+    ctx.imageSmoothingEnabled = true;
+    if ('imageSmoothingQuality' in ctx) ctx.imageSmoothingQuality = 'high';
+    ctx.textBaseline = 'alphabetic';
+
+    // 照片：按原始比例绘制在固定照片区内，带高斯模糊阴影，不裁切
+    ctx.save();
+    shadowOn(72, 0.22, 28);
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(photoX, photoY, photoDrawW, photoDrawH);
+    ctx.restore();
+
+    ctx.drawImage(img, photoX, photoY, photoDrawW, photoDrawH);
+    ctx.save();
+    shadowOff();
+    ctx.strokeStyle = 'rgba(0, 0, 0, 0.12)';
+    ctx.lineWidth = Math.max(1, scale(2, W));
+    ctx.strokeRect(photoX, photoY, photoDrawW, photoDrawH);
+    ctx.restore();
+
+    const rowsTop = pad + photoAreaH + photoGap;
+    const nameFs = scale(64, W);
+
+    // 先量出左侧色块/HEX 的整体宽度，再与右侧色环一起在照片下方居中
+    ctx.save();
+    ctx.font = fontString(500, labelFs);
+    let maxHexWidth = 0;
+    for (let i = 0; i < 3; i++) {
+      maxHexWidth = Math.max(maxHexWidth, ctx.measureText(colors[i]).width);
+    }
+    ctx.restore();
+
+    const leftW = swatch + swatchTextGap + maxHexWidth;
+    const groupGap = scale(300, W);     // 左侧色块信息与右侧图形之间的间距
+    const ringD = scale(760, W);        // 色环 / 矩阵使用的基准尺寸
+
+    // 按各图形实际视觉宽度计算整体包围盒，保证组合中心与照片中心在同一竖直线上
+    function getRightVisualWidth() {
+      if (shape === 'stack') return scale(988, W);      // 960 色条 + 14×2 衬底
+      if (shape === 'hist') return scale(900, W);
+      if (shape === 'channels') return scale(920, W);
+      if (shape === 'cards') return scale(692, W);
+      return ringD;                                      // ring / matrix
+    }
+    const rightW = getRightVisualWidth();
+    const groupW = leftW + groupGap + rightW;
+    const groupLeft = (W - groupW) / 2;
+    const xSwatch = groupLeft;
+    const xHex = xSwatch + swatch + swatchTextGap;
+
+    // 各颜色的画面占比；旧缓存或异常时退回三等分
+    let shares = (palette && Array.isArray(palette.shares) && palette.shares.length === 3)
+      ? palette.shares.map(Number)
+      : null;
+    const totalShare = shares
+      ? shares.reduce(function (sum, v) { return sum + (isFinite(v) && v > 0 ? v : 0); }, 0)
+      : 0;
+    if (!shares || !(totalShare > 0)) {
+      shares = [1 / 3, 1 / 3, 1 / 3];
+    } else {
+      shares = shares.map(function (v) { return (isFinite(v) && v > 0) ? v / totalShare : 0; });
+    }
+
+    // 右侧图形绘制中心；组合包围盒已通过上面的 groupLeft 居中到 W / 2（与照片中心对齐）
+    const slotLeft = groupLeft + leftW + groupGap;
+    const cx = slotLeft + rightW / 2;
+    const cy = rowsTop + paletteH / 2;
+
+    function drawRingVisual() {
+      const outerR = ringD / 2;
+      const ringW = ringD * 0.22;
+      const ringR = outerR - ringW / 2;
+      const innerR = outerR - ringW;
+
+      // 圆环底板 + 高斯模糊阴影
+      ctx.save();
+      shadowOn(52, 0.18, 20);
+      ctx.beginPath();
+      ctx.arc(cx, cy, ringR, 0, TAU);
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = ringW;
+      ctx.stroke();
+      ctx.restore();
+
+      // 按占比分段
+      const positive = shares.filter(function (v) { return v > 0.0005; }).length;
+      let angle = -Math.PI / 2;
+      ctx.save();
+      shadowOff();
+      ctx.lineWidth = ringW;
+      ctx.lineCap = 'butt';
+      if (positive === 1) {
+        const only = shares.findIndex(function (v) { return v > 0.0005; });
+        ctx.beginPath();
+        ctx.arc(cx, cy, ringR, 0, TAU);
+        ctx.strokeStyle = colors[only] || '#CCCCCC';
+        ctx.stroke();
+      } else {
+        for (let i = 0; i < 3; i++) {
+          const share = shares[i];
+          if (!(share > 0.0005)) continue;
+          const span = share * TAU;
+          const gap = Math.min(0.035, span * 0.22);
+          ctx.beginPath();
+          ctx.arc(cx, cy, ringR, angle + gap / 2, angle + span - gap / 2);
+          ctx.strokeStyle = colors[i] || '#CCCCCC';
+          ctx.stroke();
+          angle += span;
+        }
+      }
+      ctx.restore();
+
+      // 圆环内外细描边：避免浅色段落在白色背景上消失
+      ctx.save();
+      shadowOff();
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
+      ctx.lineWidth = Math.max(1, scale(2, W));
+      ctx.beginPath();
+      ctx.arc(cx, cy, outerR - ctx.lineWidth / 2, 0, TAU);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, innerR + ctx.lineWidth / 2, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawStackVisual() {
+      const barW = scale(960, W);          // 960 基准，更长
+      const barH = scale(160, W);          // 更细
+      const x = cx - barW / 2;
+      const y = cy - barH / 2;
+      const radius = scale(46, W);
+      const trackPad = scale(14, W);
+      const sep = Math.max(scale(7, W), Math.min(scale(14, W), barW * 0.010));
+
+      // 浅中性色外框衬底：白色分段不会融进白色背景
+      ctx.save();
+      shadowOn(46, 0.18, 18);
+      roundRectPath(ctx, x - trackPad, y - trackPad, barW + trackPad * 2, barH + trackPad * 2, radius + trackPad);
+      ctx.fillStyle = '#F2F0EB';
+      ctx.fill();
+      ctx.restore();
+
+      // 三段按占比横向铺开
+      ctx.save();
+      roundRectPath(ctx, x, y, barW, barH, radius);
+      ctx.clip();
+      let acc = 0;
+      for (let i = 0; i < 3; i++) {
+        const share = shares[i] || 0;
+        const segW = barW * share;
+        if (segW > 0.01) {
+          ctx.fillStyle = colors[i] || '#CCCCCC';
+          ctx.fillRect(x + barW * acc, y, segW + 1, barH);
+        }
+        acc += share;
+        if (i < 2 && acc > 0.001 && acc < 0.999) {
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(x + barW * acc - sep / 2, y, sep, barH);
+        }
+      }
+      ctx.restore();
+
+      // 内层描边：让浅色 / 白色分段边缘更清楚
+      ctx.save();
+      shadowOff();
+      roundRectPath(ctx, x, y, barW, barH, radius);
+      ctx.strokeStyle = 'rgba(20, 20, 20, 0.16)';
+      ctx.lineWidth = Math.max(1, scale(3, W));
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMatrixVisual() {
+      const N = 8;
+      const board = ringD;
+      const gap = scale(14, W);
+      const cell = (board - gap * (N - 1)) / N;
+      const x0 = cx - board / 2;
+      const y0 = cy - board / 2;
+      const total = N * N;
+
+      // 最大余数法分配格子数量
+      const raw = shares.map(function (v) { return Math.max(0, v) * total; });
+      const counts = raw.map(Math.floor);
+      const remain = total - counts.reduce(function (a, b) { return a + b; }, 0);
+      const order = raw.map(function (v, i) { return { i: i, frac: v - Math.floor(v) }; })
+        .sort(function (a, b) { return b.frac - a.frac; });
+      for (let k = 0; k < remain; k++) counts[order[k % 3].i]++;
+
+      // 把三种颜色均匀铺开到 64 格，避免大块色带
+      const seq = [];
+      const used = [0, 0, 0];
+      for (let n = 0; n < total; n++) {
+        let best = -1;
+        let bestScore = -Infinity;
+        for (let i = 0; i < 3; i++) {
+          if (used[i] >= counts[i]) continue;
+          const score = (n + 1) * shares[i] - used[i];
+          if (score > bestScore) { bestScore = score; best = i; }
+        }
+        if (best < 0) best = 0;
+        seq.push(best);
+        used[best]++;
+      }
+
+      ctx.save();
+      shadowOn(16, 0.12, 5);
+      for (let idx = 0; idx < total; idx++) {
+        const row = Math.floor(idx / N);
+        const col = idx % N;
+        roundRectPath(
+          ctx,
+          x0 + col * (cell + gap),
+          y0 + row * (cell + gap),
+          cell,
+          cell,
+          cell * 0.22
+        );
+        ctx.fillStyle = colors[seq[idx]] || '#CCCCCC';
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawCardsVisual() {
+      const cw = scale(400, W);
+      const ch = scale(560, W);
+      const cr = scale(58, W);
+      const border = scale(18, W);
+      const items = [
+        { ci: 2, dx: -scale(88, W), dy: -scale(18, W), rot: -0.16 },
+        { ci: 1, dx: scale(4, W),  dy: -scale(54, W), rot: 0.02 },
+        { ci: 0, dx: scale(92, W), dy: scale(18, W),  rot: 0.16 }
+      ];
+
+      const cardsCx = cx - scale(2, W);
+      for (let k = 0; k < items.length; k++) {
+        const it = items[k];
+        const px = cardsCx + it.dx;
+        const py = cy + it.dy;
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(it.rot);
+        shadowOn(64, 0.22, 24);
+        roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, cr);
+        ctx.fillStyle = colors[it.ci] || '#CCCCCC';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        ctx.translate(px, py);
+        ctx.rotate(it.rot);
+        shadowOff();
+        roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, cr);
+        // 先描一圈浅灰外沿，白卡在白底上也有清晰轮廓
+        ctx.strokeStyle = 'rgba(20, 20, 20, 0.18)';
+        ctx.lineWidth = border + scale(4, W);
+        ctx.stroke();
+        roundRectPath(ctx, -cw / 2, -ch / 2, cw, ch, cr);
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = border;
+        ctx.stroke();
+        roundRectPath(
+          ctx,
+          -cw / 2 + border / 2 + 1,
+          -ch / 2 + border / 2 + 1,
+          cw - border - 2,
+          ch - border - 2,
+          Math.max(1, cr - border / 2)
+        );
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.08)';
+        ctx.lineWidth = Math.max(1, scale(2, W));
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function drawHistogramVisual() {
+      const axisW = scale(900, W);
+      const axisH = scale(720, W);
+      const originX = cx - axisW / 2;
+      const xEnd = cx + axisW / 2;
+      const baseY = cy + axisH / 2;
+      const yEnd = baseY - axisH;
+      const barW = scale(160, W);
+      const barGap = scale(95, W);
+      const totalBarsW = barW * 3 + barGap * 2;
+      const plotLeft = originX + scale(60, W);
+      const plotRight = xEnd - scale(40, W);
+      const barsX0 = plotLeft + (plotRight - plotLeft - totalBarsW) / 2;
+      const maxBarH = scale(600, W);
+      const maxShare = Math.max(shares[0], shares[1], shares[2], 0.0001);
+
+      function topRoundedBar(px, py, pw, ph, pr) {
+        const rr = Math.min(pr, pw / 2, ph);
+        ctx.beginPath();
+        ctx.moveTo(px, py + ph);
+        ctx.lineTo(px, py + rr);
+        ctx.quadraticCurveTo(px, py, px + rr, py);
+        ctx.lineTo(px + pw - rr, py);
+        ctx.quadraticCurveTo(px + pw, py, px + pw, py + rr);
+        ctx.lineTo(px + pw, py + ph);
+        ctx.closePath();
+      }
+
+      // 三根按占比的柱，最高柱归一化到坐标区高度
+      for (let i = 0; i < 3; i++) {
+        if (!(shares[i] > 0.0005)) continue;
+        const h = Math.max(scale(18, W), maxBarH * shares[i] / maxShare);
+        const px = barsX0 + i * (barW + barGap);
+        const py = baseY - h;
+
+        ctx.save();
+        shadowOn(40, 0.18, 14);
+        topRoundedBar(px, py, barW, h, scale(34, W));
+        ctx.fillStyle = colors[i] || '#CCCCCC';
+        ctx.fill();
+        ctx.restore();
+
+        ctx.save();
+        shadowOff();
+        topRoundedBar(px, py, barW, h, scale(34, W));
+        ctx.strokeStyle = 'rgba(20, 20, 20, 0.14)';
+        ctx.lineWidth = Math.max(1, scale(2.5, W));
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 坐标轴 + 正方向箭头（x 向右、y 向上）
+      const axisColor = 'rgba(20, 20, 20, 0.80)';
+      const axisLine = Math.max(2, scale(7, W));
+      const arrowLen = scale(34, W);
+      const arrowHalf = arrowLen * 0.42;
+
+      ctx.save();
+      ctx.strokeStyle = axisColor;
+      ctx.fillStyle = axisColor;
+      ctx.lineWidth = axisLine;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      shadowOn(12, 0.10, 4);
+
+      // x 轴
+      ctx.beginPath();
+      ctx.moveTo(originX, baseY);
+      ctx.lineTo(xEnd - arrowLen * 0.6, baseY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xEnd, baseY);
+      ctx.lineTo(xEnd - arrowLen, baseY - arrowHalf);
+      ctx.lineTo(xEnd - arrowLen, baseY + arrowHalf);
+      ctx.closePath();
+      ctx.fill();
+
+      // y 轴
+      ctx.beginPath();
+      ctx.moveTo(originX, baseY);
+      ctx.lineTo(originX, yEnd + arrowLen * 0.6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(originX, yEnd);
+      ctx.lineTo(originX - arrowHalf, yEnd + arrowLen);
+      ctx.lineTo(originX + arrowHalf, yEnd + arrowLen);
+      ctx.closePath();
+      ctx.fill();
+
+      shadowOff();
+
+      // 小刻度：x 轴 3 个柱位，y 轴 4 档（不显示文字）
+      ctx.lineWidth = Math.max(1.2, scale(3, W));
+      for (let i = 0; i < 3; i++) {
+        const tickX = barsX0 + i * (barW + barGap) + barW / 2;
+        ctx.beginPath();
+        ctx.moveTo(tickX, baseY);
+        ctx.lineTo(tickX, baseY + scale(15, W));
+        ctx.stroke();
+      }
+      for (let t = 0; t < 4; t++) {
+        const tickY = baseY - (maxBarH * t / 3);
+        ctx.beginPath();
+        ctx.moveTo(originX, tickY);
+        ctx.lineTo(originX - scale(15, W), tickY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function drawChannelsVisual() {
+      const chartW = scale(920, W);
+      const chartH = scale(760, W);
+      const originX = cx - chartW / 2;
+      const xEnd = cx + chartW / 2;
+      const baseY = cy + chartH / 2;
+      const yEnd = baseY - chartH;
+      const hist = sampleChannelHistograms(img, colors, shares);
+
+      // 曲线绘图区：顶部给 y 轴箭头留出空间，底部以 x 轴为基线
+      const plotTop = yEnd + scale(66, W);
+      const plotH = baseY - plotTop;
+      const plotW = chartW;
+
+      const defs = [
+        { data: hist[0], line: '#F25C5C', rgb: '242, 92, 92' },
+        { data: hist[1], line: '#5DBB46', rgb: '93, 187, 70' },
+        { data: hist[2], line: '#3F8CFF', rgb: '63, 140, 255' }
+      ];
+
+      function traceChannel(data) {
+        ctx.beginPath();
+        for (let i = 0; i < 256; i++) {
+          const px = originX + plotW * i / 255;
+          const py = baseY - data[i] * plotH;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+      }
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(originX, plotTop, plotW, plotH);
+      ctx.clip();
+
+      // 半透明面积填充（无背景面板）
+      for (let k = 0; k < defs.length; k++) {
+        const d = defs[k];
+        traceChannel(d.data);
+        ctx.lineTo(originX + plotW, baseY);
+        ctx.lineTo(originX, baseY);
+        ctx.closePath();
+        const grad = ctx.createLinearGradient(0, plotTop, 0, baseY);
+        grad.addColorStop(0, 'rgba(' + d.rgb + ', 0.02)');
+        grad.addColorStop(1, 'rgba(' + d.rgb + ', 0.20)');
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // R / G / B 曲线
+      for (let k = 0; k < defs.length; k++) {
+        const d = defs[k];
+        traceChannel(d.data);
+        ctx.strokeStyle = d.line;
+        ctx.lineWidth = Math.max(1.5, scale(3.2, W));
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 只保留坐标轴：x 向右、y 向上，带正方向箭头
+      const axisColor = 'rgba(20, 20, 20, 0.80)';
+      const axisLine = Math.max(2, scale(7, W));
+      const arrowLen = scale(34, W);
+      const arrowHalf = arrowLen * 0.42;
+
+      ctx.save();
+      ctx.strokeStyle = axisColor;
+      ctx.fillStyle = axisColor;
+      ctx.lineWidth = axisLine;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      shadowOn(12, 0.10, 4);
+
+      // x 轴
+      ctx.beginPath();
+      ctx.moveTo(originX, baseY);
+      ctx.lineTo(xEnd - arrowLen * 0.6, baseY);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(xEnd, baseY);
+      ctx.lineTo(xEnd - arrowLen, baseY - arrowHalf);
+      ctx.lineTo(xEnd - arrowLen, baseY + arrowHalf);
+      ctx.closePath();
+      ctx.fill();
+
+      // y 轴
+      ctx.beginPath();
+      ctx.moveTo(originX, baseY);
+      ctx.lineTo(originX, yEnd + arrowLen * 0.6);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(originX, yEnd);
+      ctx.lineTo(originX - arrowHalf, yEnd + arrowLen);
+      ctx.lineTo(originX + arrowHalf, yEnd + arrowLen);
+      ctx.closePath();
+      ctx.fill();
+
+      shadowOff();
+      ctx.restore();
+    }
+
+    if (shape === 'stack') drawStackVisual();
+    else if (shape === 'matrix') drawMatrixVisual();
+    else if (shape === 'cards') drawCardsVisual();
+    else if (shape === 'hist') drawHistogramVisual();
+    else if (shape === 'channels') drawChannelsVisual();
+    else drawRingVisual();
+
+    // 左侧：色块左边缘与照片左边缘对齐，黑色 HEX 标注
+    for (let i = 0; i < 3; i++) {
+      const y = rowsTop + i * (swatch + rowGap);
+      const hex = colors[i];
+      const centerY = y + swatch / 2;
+
+      ctx.save();
+      shadowOn(48, 0.22, 18);
+      roundRectPath(ctx, xSwatch, y, swatch, swatch, swatchRadius);
+      ctx.fillStyle = hex;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      shadowOff();
+      roundRectPath(ctx, xSwatch, y, swatch, swatch, swatchRadius);
+      ctx.strokeStyle = 'rgba(0, 0, 0, 0.10)';
+      ctx.lineWidth = scale(2, W);
+      ctx.stroke();
+      ctx.restore();
+
+      // 色名在上、HEX 在下；按实际字形边界让整组文字垂直居中于色块
+      const name = nearestColorName(hex);
+      const stackGap = scale(36, W);
+
+      ctx.save();
+      ctx.font = fontString(500, labelFs);
+      const hexMetrics = ctx.measureText(hex);
+      const hexWidth = hexMetrics.width;
+      const hexAsc = hexMetrics.actualBoundingBoxAscent || CAP_ASCENT * labelFs;
+      const hexDesc = hexMetrics.actualBoundingBoxDescent || 0;
+      ctx.restore();
+
+      ctx.save();
+      ctx.font = fontString(500, nameFs);
+      const nameMetrics = ctx.measureText(name);
+      const nameAsc = nameMetrics.actualBoundingBoxAscent || nameFs * 0.86;
+      const nameDesc = nameMetrics.actualBoundingBoxDescent || nameFs * 0.04;
+      ctx.restore();
+
+      const totalH = nameAsc + nameDesc + stackGap + hexAsc + hexDesc;
+      const nameBaseline = centerY - totalH / 2 + nameAsc;
+      const hexBaseline = nameBaseline + nameDesc + stackGap + hexAsc;
+
+      ctx.save();
+      shadowOn(22, 0.16, 8);
+      ctx.font = fontString(500, labelFs);
+      ctx.fillStyle = PALETTE_INK;
+      ctx.fillText(hex, xHex, hexBaseline);
+      ctx.restore();
+
+      ctx.save();
+      shadowOn(16, 0.10, 6);
+      ctx.font = fontString(500, nameFs);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = 'rgba(20, 20, 20, 0.72)';
+      ctx.fillText(name, xHex + hexWidth / 2, nameBaseline);
+      ctx.restore();
+    }
+
+    return { width: W, height: H };
+  }
+
+  function renderPaletteList(colors) {
+    if (!els.paletteList) return;
+    els.paletteList.innerHTML = '';
+    if (!colors || !colors.length) {
+      const placeholder = document.createElement('div');
+      placeholder.className = 'palette-placeholder';
+      placeholder.innerHTML = '上传照片后，会自动从画面中提取<br>三种代表色并生成 HEX 色值';
+      els.paletteList.appendChild(placeholder);
+      return;
+    }
+
+    colors.forEach(function (hex) {
+      const item = document.createElement('div');
+      item.className = 'palette-item';
+
+      const chip = document.createElement('span');
+      chip.className = 'palette-chip';
+      chip.style.background = hex;
+      chip.setAttribute('aria-hidden', 'true');
+
+      const code = document.createElement('span');
+      code.className = 'palette-hex';
+      code.textContent = hex;
+
+      const copy = document.createElement('button');
+      copy.type = 'button';
+      copy.className = 'palette-copy';
+      copy.dataset.hex = hex;
+      copy.textContent = '复制';
+      copy.setAttribute('aria-label', '复制色值 ' + hex);
+
+      item.appendChild(chip);
+      item.appendChild(code);
+      item.appendChild(copy);
+      els.paletteList.appendChild(item);
+    });
+  }
+
+  async function copyHexText(hex) {
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(hex);
+        copied = true;
+      }
+    } catch (err) {
+      // 剪贴板权限被拒绝时回退到 execCommand
+    }
+    if (!copied) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = hex;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand('copy');
+        ta.remove();
+      } catch (err) {
+        copied = false;
+      }
+    }
+    toast(copied ? '已复制 ' + hex : '复制失败，请手动选取 ' + hex);
+  }
+
   /* ============================== 表单 / 选项 ============================== */
 
   function getActive() {
@@ -1477,6 +2667,58 @@
     };
   }
 
+  function isPaletteMode() {
+    return state.mode === 'palette';
+  }
+
+  function getActiveExportFormat() {
+    const sel = isPaletteMode() ? els.paletteExportFormat : els.exportFormat;
+    return EXPORT_FORMATS[sel && sel.value] || EXPORT_FORMATS.jpeg;
+  }
+
+  function getActiveExportWidth() {
+    const sel = isPaletteMode() ? els.paletteExportWidth : els.exportWidth;
+    return parseInt(sel && sel.value, 10) || 3000;
+  }
+
+  function getPaletteShape() {
+    const sel = els.paletteShape;
+    return sel && sel.value ? sel.value : 'ring';
+  }
+
+  function applyModeUI() {
+    const palette = isPaletteMode();
+    document.body.dataset.mode = state.mode;
+
+    const buttons = els.modeSwitch.querySelectorAll('.mode-btn');
+    for (let i = 0; i < buttons.length; i++) {
+      const on = buttons[i].dataset.mode === state.mode;
+      buttons[i].classList.toggle('active', on);
+      buttons[i].setAttribute('aria-selected', on ? 'true' : 'false');
+    }
+
+    els.previewTitle.textContent = palette ? '色卡预览' : '实时预览';
+    els.previewPill.textContent = palette ? '自动提取 3 色' : '所见即所得';
+    els.emptySub.innerHTML = palette
+      ? '上传照片后，这里会自动提取三种代表色<br>并生成带 HEX 标注的色卡'
+      : '上传照片后，这里会实时显示水印效果<br>预览与导出使用同一套高清绘制逻辑';
+    updateButtons();
+  }
+
+  function setMode(mode) {
+    const next = mode === 'palette' ? 'palette' : 'watermark';
+    if (state.mode === next) return;
+    state.mode = next;
+    applyModeUI();
+    renderNow();
+    if (next === 'palette') {
+      const entry = getActive();
+      if (entry) renderPaletteList(ensurePalette(entry));
+    } else {
+      renderPaletteList([]);
+    }
+  }
+
   function syncForm() {
     const entry = getActive();
     if (entry) {
@@ -1504,11 +2746,14 @@
 
   function updateButtons() {
     const has = !!getActive();
+    const palette = isPaletteMode();
     els.exportBtn.disabled = !has || state.exporting;
     els.exportAllBtn.disabled = state.entries.length === 0 || state.exporting;
+    const modeBtns = els.modeSwitch.querySelectorAll('.mode-btn');
+    for (let i = 0; i < modeBtns.length; i++) modeBtns[i].disabled = state.exporting;
     els.exportBtn.innerHTML = state.exporting
       ? '导出中…'
-      : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M12 15l-4-4M12 15l4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg> 导出当前图片';
+      : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M12 15l-4-4M12 15l4-4"></path><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg> ' + (palette ? '导出当前色卡' : '导出当前图片');
     els.exportAllBtn.innerHTML = state.exporting
       ? '导出中…'
       : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"></rect><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"></path></svg> 全部导出';
@@ -1532,26 +2777,39 @@
   function renderNow() {
     const entry = getActive();
     const has = !!entry;
+    const palette = isPaletteMode();
     els.previewCanvas.hidden = !has;
     els.emptyState.hidden = has;
     els.previewMeta.textContent = '';
-    if (!has) return;
+    if (!has) {
+      if (palette) renderPaletteList([]);
+      return;
+    }
 
-    const opts = getOptions(entry);
-    const targetW = clamp(opts.exportWidth, 1600, 2000);
+    const exportW = getActiveExportWidth();
+    const targetW = clamp(exportW, 1600, 2000);
     let info;
     try {
-      info = drawWatermark(els.previewCanvas, entry.img, opts, targetW);
+      if (palette) {
+        const colors = ensurePalette(entry);
+        renderPaletteList(colors);
+        info = drawPaletteCard(els.previewCanvas, entry.img, colors, targetW, getPaletteShape());
+      } else {
+        const opts = getOptions(entry);
+        info = drawWatermark(els.previewCanvas, entry.img, opts, targetW);
+      }
     } catch (err) {
       console.error(err);
       toast('预览渲染失败：' + (err && err.message ? err.message : '未知错误'));
       return;
     }
 
-    const outH = Math.round(info.height * opts.exportWidth / info.width);
+    const outH = palette
+      ? Math.round(exportW * PALETTE_CARD_RATIO)
+      : Math.round(info.height * exportW / info.width);
     const natW = entry.img.naturalWidth || entry.img.width;
     const natH = entry.img.naturalHeight || entry.img.height;
-    els.previewMeta.textContent = natW + ' × ' + natH + ' · 输出 ' + opts.exportWidth + ' × ' + outH;
+    els.previewMeta.textContent = natW + ' × ' + natH + ' · ' + (palette ? '色卡输出 ' : '输出 ') + exportW + ' × ' + outH;
   }
 
   /* ============================== 上传 ============================== */
@@ -1722,11 +2980,12 @@
 
   function buildFileName(entry, ext) {
     const base = entry.file.name.replace(/\.[^.]+$/, '');
-    return base + '_watermark_' + Date.now() + '.' + (ext || 'png');
+    const suffix = isPaletteMode() ? '_palette_' : '_watermark_';
+    return base + suffix + Date.now() + '.' + (ext || 'png');
   }
 
   function getExportFormat() {
-    return EXPORT_FORMATS[els.exportFormat.value] || EXPORT_FORMATS.jpeg;
+    return getActiveExportFormat();
   }
 
   function formatSize(bytes) {
@@ -1739,7 +2998,11 @@
     await fontsPromise;
     const format = getExportFormat();
     const canvas = document.createElement('canvas');
-    drawWatermark(canvas, entry.img, opts, opts.exportWidth);
+    if (isPaletteMode()) {
+      drawPaletteCard(canvas, entry.img, ensurePalette(entry), getActiveExportWidth(), getPaletteShape());
+    } else {
+      drawWatermark(canvas, entry.img, opts, opts.exportWidth);
+    }
 
     let blob;
     let ext = format.ext;
@@ -1765,7 +3028,8 @@
     try {
       const opts = getOptions(entry);
       const result = await exportImage(entry, opts);
-      toast('已导出 ' + opts.exportWidth + 'px ' + result.label + ' · ' + formatSize(result.blob.size));
+      const outW = isPaletteMode() ? getActiveExportWidth() : opts.exportWidth;
+      toast('已导出 ' + outW + 'px ' + result.label + ' · ' + formatSize(result.blob.size));
     } catch (err) {
       toast('导出失败：' + (err && err.message ? err.message : '未知错误'));
     } finally {
@@ -1909,6 +3173,21 @@
     });
 
     els.exportWidth.addEventListener('change', scheduleRender);
+    els.paletteExportWidth.addEventListener('change', scheduleRender);
+    els.paletteShape.addEventListener('change', scheduleRender);
+
+    els.modeSwitch.addEventListener('click', function (ev) {
+      const btn = ev.target.closest('button[data-mode]');
+      if (!btn) return;
+      setMode(btn.dataset.mode);
+    });
+
+    els.paletteList.addEventListener('click', function (ev) {
+      const btn = ev.target.closest('button[data-hex]');
+      if (!btn) return;
+      copyHexText(btn.dataset.hex);
+    });
+
     els.resetBtn.addEventListener('click', resetSettings);
     els.exportBtn.addEventListener('click', exportCurrent);
     els.exportAllBtn.addEventListener('click', exportAll);
@@ -1949,6 +3228,9 @@
     els.separator.value = DEFAULT_SEPARATOR;
     els.exportFormat.value = 'jpeg';
     els.exportWidth.value = '3000';
+    els.paletteExportFormat.value = 'jpeg';
+    els.paletteExportWidth.value = '3000';
+    els.paletteShape.value = 'ring';
     els.dateToggle.checked = false;
     els.dateInput.disabled = true;
     els.photoShadow.checked = true;
@@ -1961,6 +3243,7 @@
       entry.autoParams = buildParamString(entry.tags, els.separator.value);
     });
 
+    applyModeUI();
     updateControlLabels();
     syncForm();
     renderNow();
@@ -2020,6 +3303,14 @@
     alignSeg: $('alignSeg'),
     exportFormat: $('exportFormat'),
     exportWidth: $('exportWidth'),
+    paletteExportFormat: $('paletteExportFormat'),
+    paletteExportWidth: $('paletteExportWidth'),
+    paletteShape: $('paletteShape'),
+    paletteList: $('paletteList'),
+    modeSwitch: $('modeSwitch'),
+    previewTitle: $('previewTitle'),
+    previewPill: $('previewPill'),
+    emptySub: $('emptySub'),
     exportBtn: $('exportBtn'),
     exportAllBtn: $('exportAllBtn'),
     resetBtn: $('resetBtn'),
